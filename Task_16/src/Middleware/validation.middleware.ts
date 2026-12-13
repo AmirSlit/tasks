@@ -1,0 +1,29 @@
+import { NextFunction, Request, Response } from "express";
+import { SystemLanguageEnum } from "../common/enums/system.enum";
+import { BadRequestException } from "../common/types/exception";
+import { ZodObject } from "zod";
+
+function validation(schema: (lang: SystemLanguageEnum) => ZodObject) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const language = (req.headers["accept-language"] ||
+      SystemLanguageEnum.EN) as SystemLanguageEnum;
+    const validateData = schema(language).safeParse({
+      body: req.body,
+      params: req.params,
+      query: req.query,
+      //   file: req.file,
+      //   files: req.files,
+    });
+
+    if (!validateData.success) {
+      throw new BadRequestException("Validation failed", {
+        issues: validateData.error.issues,
+      });
+    }
+
+    req.validateData = validateData.data;
+    next();
+  };
+}
+
+export default validation;
