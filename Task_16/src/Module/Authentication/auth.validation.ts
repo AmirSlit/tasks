@@ -85,3 +85,28 @@ export const sendOtpForgetPasswordSchema = (lang: SystemLanguageEnum) => {
     }),
   });
 };
+
+export const sendFriendRequestSchema = (lang: SystemLanguageEnum) => {
+  return z.object({
+    body: z.object({
+      receiverId: validationFields(lang).id,
+      note: z.string().min(3).max(200),
+    }),
+  });
+};
+
+export const acceptFriendRequestSchema = (lang: SystemLanguageEnum) => {
+  return z.object({
+    params: z.object({
+      requestId: validationFields(lang).id,
+    }),
+  });
+};
+
+export const rejectFriendRequestSchema = (lang: SystemLanguageEnum) => {
+  return z.object({
+    params: z.object({
+      requestId: validationFields(lang).id,
+    }),
+  });
+};

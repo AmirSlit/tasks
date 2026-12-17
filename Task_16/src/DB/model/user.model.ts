@@ -1,4 +1,4 @@
-import mongoose, { HydratedDocument, Schema } from "mongoose";
+import mongoose, { HydratedDocument, Schema, Types } from "mongoose";
 import {
   AccountStatusEnum,
   GenderEnum,
@@ -49,6 +49,7 @@ const userSchema = new Schema<IUser>(
       enum: RoleEnum,
       default: RoleEnum.USER,
     },
+    friends: [{ type: Types.ObjectId, ref: "Users" }],
     provider: {
       type: Number,
       enum: ProviderEnum,
@@ -88,7 +89,7 @@ userSchema
   });
 
 userSchema.pre("save", async function () {
-  console.log("pre save");
+  // console.log("pre save");
 
   if (this.isModified("password"))
     this.password = await hashValue({ value: this.password });
@@ -98,26 +99,25 @@ userSchema.pre("save", async function () {
 });
 
 userSchema.post("save", function () {
-  console.log("post save");
-  console.log(this);
+  // console.log("post save");
 });
 
 userSchema.pre("validate", function () {
-  console.log("pre validation");
+  // console.log("pre validation");
   if (this.provider == ProviderEnum.GOOGLE && this.password) {
     throw new Error("You can't enter password with signup method");
   }
 });
 
 userSchema.pre(["findOne", "find", "countDocuments"], async function () {
-  console.log("pre findOne");
+  // console.log("pre findOne");
   const filter = this.getFilter();
   if (!filter.paranoid) {
     this.setQuery({ ...filter, status: { $ne: AccountStatusEnum.ARCHIVE } });
   }
 });
 userSchema.pre("updateOne", async function () {
-  console.log("pre updateOne");
+  // console.log("pre updateOne");
   const filter = this.getFilter();
   const updateData = this.getUpdate() as IUser;
   if (!filter.paranoid) {
@@ -129,7 +129,7 @@ userSchema.pre("updateOne", async function () {
 });
 
 userSchema.pre("deleteOne", async function () {
-  console.log("pre deleteOne");
+  // console.log("pre deleteOne");
   const filter = this.getFilter();
   if (!filter.force) {
     this.setQuery({ ...filter, status: AccountStatusEnum.ARCHIVE });

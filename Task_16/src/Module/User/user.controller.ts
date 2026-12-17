@@ -7,6 +7,12 @@ import { TokenTypeEnum } from "../../common/enums/token.enum";
 import { RoleEnum } from "../../common/enums/user.enum";
 import userService from "./user.service";
 import { logoutSchema } from "./user.validation";
+import {
+  acceptFriendRequestSchema,
+  loginSchema,
+  rejectFriendRequestSchema,
+  sendFriendRequestSchema,
+} from "../Authentication/auth.validation";
 
 const userRouter = Router();
 
@@ -25,6 +31,39 @@ userRouter.post(
   responseFormatter(async (req: Request, res: Response) => {
     const result = await userService.rotateToken(req.payload, req.user);
     return { res, data: result };
+  }),
+);
+
+userRouter.post(
+  "/send-friend-request",
+  auth(),
+  validation(sendFriendRequestSchema),
+  responseFormatter(async (req: Request) => {
+    await userService.sendFriendRequest(req.body, req.user);
+  }),
+);
+
+userRouter.patch(
+  "/accept-friend-request/:requestId",
+  auth(),
+  validation(acceptFriendRequestSchema),
+  responseFormatter(async (req: Request) => {
+    await userService.acceptFriendRequest(
+      req.params.requestId as string,
+      req.user,
+    );
+  }),
+);
+
+userRouter.patch(
+  "/reject-friend-request/:requestId",
+  auth(),
+  validation(rejectFriendRequestSchema),
+  responseFormatter(async (req: Request) => {
+    await userService.rejectFriendRequest(
+      req.params.requestId as string,
+      req.user,
+    );
   }),
 );
 

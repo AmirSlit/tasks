@@ -4,6 +4,7 @@ import {
   RoleEnum,
   AccountStatusEnum,
 } from "../enums/user.enum";
+import { Id } from "../types/system.type";
 
 export interface IUser {
   username: string;
@@ -14,11 +15,12 @@ export interface IUser {
   phone: string;
   gender: GenderEnum;
   role: RoleEnum;
+  friends: (IUser | Id)[];
   provider: ProviderEnum;
   DOB: string;
   confirmEmail: boolean;
   profilePicPath: string;
-  coverPicPath: [string];
+  coverPicPath: string[];
   changeCredentialTime: string;
   status: AccountStatusEnum;
   changeStatusAt: string;
